@@ -318,6 +318,7 @@ function switchTab(tabId, btn){
   }
   if(tabId==='tab-line'){
     populateEventSelectors();
+    loadLineText(); // タブを開くたびに最新の出欠・配車内容で文章を作り直す
   }
 }
 
