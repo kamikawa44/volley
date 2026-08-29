@@ -1,444 +1,163 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>バレー部 配車アプリ</title>
-  <style>
-    :root {
-      --primary: #e8520a;
-      --primary-dark: #c23d00;
-      --success: #d4860a;
-      --warning: #f0a500;
-      --danger: #e03010;
-      --bg: #fff8f3;
-      --card: #ffffff;
-      --text: #333333;
-      --muted: #999999;
-      --border: #f0d8c8;
-      --radius: 12px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    /* ===== ヘッダー＋タブナビ（画面上部に固定） ===== */
-    .top-fixed {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .header {
-      background: linear-gradient(90deg, #e03010 0%, #e8520a 40%, #f0a500 80%, #d4a800 100%);
-      color: white;
-      padding: 16px 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    .header h1 { font-size: 18px; font-weight: bold; }
-    .header .subtitle { font-size: 12px; opacity: 0.85; margin-top: 2px; }
-
-    /* ===== タブナビ ===== */
-    .tab-nav {
-      display: flex;
-      background: white;
-      border-bottom: 2px solid var(--border);
-      overflow-x: auto;
-      scrollbar-width: none;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
-    }
-    .tab-nav::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 1;
-      min-width: 80px;
-      padding: 12px 8px;
-      border: none;
-      background: none;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      border-bottom: 3px solid transparent;
-      transition: all 0.2s;
-    }
-    .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-      font-weight: bold;
-    }
-
-    /* ===== メインコンテンツ ===== */
-    .content { padding: 16px; max-width: 600px; margin: 0 auto; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    /* ===== カード ===== */
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    .card-title {
-      font-size: 15px;
-      font-weight: bold;
-      color: var(--primary);
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* ===== フォーム ===== */
-    .form-group { margin-bottom: 12px; }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      font-family: inherit;
-      background: white;
-    }
-    .form-group input:focus, .form-group select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    /* ===== ボタン ===== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 10px 18px;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-weight: 500;
-    }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-success { background: var(--success); color: white; }
-    .btn-warning { background: var(--warning); color: #333; }
-    .btn-danger { background: var(--danger); color: white; }
-    .btn-outline {
-      background: white;
-      color: var(--primary);
-      border: 1.5px solid var(--primary);
-    }
-    .btn-sm { padding: 6px 12px; font-size: 12px; }
-    .btn-block { width: 100%; justify-content: center; }
-
-    /* ===== リスト ===== */
-    .list-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .list-item:last-child { border-bottom: none; }
-    .list-item-name { font-size: 15px; font-weight: 500; }
-    .list-item-sub { font-size: 12px; color: var(--muted); }
-
-    /* ===== バッジ ===== */
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: bold;
-    }
-    .badge-present { background: #e6f4ea; color: var(--success); }
-    .badge-absent { background: #fce8e6; color: var(--danger); }
-    .badge-unknown { background: #f0f0f0; color: var(--muted); }
-
-    /* ===== 出欠チェックリスト ===== */
-    .attendance-item {
-      display: flex;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-    .attendance-item:last-child { border-bottom: none; }
-    .attendance-name { flex: 1; font-size: 15px; }
-    .attendance-grade { font-size: 12px; color: var(--muted); margin-left: 4px; }
-    .status-btns { display: flex; gap: 6px; }
-    .status-btn {
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1.5px solid;
-      font-size: 12px;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 500;
-      transition: all 0.15s;
-      background: white;
-    }
-    .status-btn.present { border-color: var(--success); color: var(--success); }
-    .status-btn.present.active { background: var(--success); color: white; }
-    .status-btn.absent { border-color: var(--danger); color: var(--danger); }
-    .status-btn.absent.active { background: var(--danger); color: white; }
-
-    /* ===== 保護者チェックリスト ===== */
-    .parent-check-item {
-      display: flex;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 12px;
-      cursor: pointer;
-    }
-    .parent-check-item:last-child { border-bottom: none; }
-    .parent-check-item input[type="checkbox"] {
-      width: 20px; height: 20px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .parent-check-name { flex: 1; font-size: 15px; font-weight: 500; }
-    .parent-check-cap { font-size: 12px; color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 10px; }
-    .parent-check-item.checked .parent-check-name { color: var(--primary); }
-
-    /* ===== 配車ボード（ドラッグ＆ドロップ） ===== */
-    .assign-board { display: flex; flex-direction: column; gap: 12px; }
-    .car-zone {
-      background: white;
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      min-height: 80px;
-    }
-    .car-zone.drag-over { border-color: var(--primary); background: #eef3fd; }
-    .car-zone-header {
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--primary-dark);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .car-capacity {
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--bg);
-      padding: 2px 8px;
-      border-radius: 10px;
-    }
-    .car-capacity.full { color: var(--danger); background: #fce8e6; }
-    .passenger-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
-    .passenger-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: #e8f0fe;
-      color: var(--primary-dark);
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-size: 13px;
-      cursor: grab;
-      user-select: none;
-      border: 1px solid #c5d5f7;
-    }
-    .passenger-chip:active { cursor: grabbing; opacity: 0.7; }
-    .passenger-chip.dragging { opacity: 0.4; }
-    .unassigned-zone {
-      background: #fff8e1;
-      border: 2px dashed var(--warning);
-      border-radius: var(--radius);
-      padding: 12px;
-      min-height: 60px;
-    }
-    .unassigned-zone-header {
-      font-size: 13px;
-      color: #856404;
-      margin-bottom: 8px;
-      font-weight: bold;
-    }
-
-    /* ===== LINE共有テキスト ===== */
-    .line-text-area {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      line-height: 1.6;
-      min-height: 200px;
-      background: #f9f9f9;
-      resize: vertical;
-    }
-
-    /* ===== ローディング ===== */
-    .loading {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-    }
-    .spinner {
-      display: inline-block;
-      width: 32px; height: 32px;
-      border: 3px solid var(--border);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-bottom: 10px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ===== アラート ===== */
-    .alert {
-      padding: 12px 16px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      font-size: 14px;
-    }
-    .alert-info { background: #e8f0fe; color: #1a56c4; }
-    .alert-success { background: #e6f4ea; color: #137333; }
-    .alert-warning { background: #fef9e7; color: #856404; }
-    .alert-error { background: #fce8e6; color: #c5221f; }
-
-    /* ===== セレクトボックス ===== */
-    .event-selector {
-      width: 100%;
-      padding: 12px;
-      border: 2px solid var(--primary);
-      border-radius: 10px;
-      font-size: 15px;
-      font-family: inherit;
-      background: white;
-      margin-bottom: 16px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 30px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .empty-state .emoji { font-size: 36px; display: block; margin-bottom: 10px; }
-
-    /* ===== ローディングオーバーレイ ===== */
-    #loading-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(255,255,255,0.75);
-      z-index: 999;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-    #loading-overlay.show { display: flex; }
-    #loading-overlay .ov-spinner {
-      width: 44px; height: 44px;
-      border: 4px solid var(--border);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    #loading-overlay .ov-msg {
-      font-size: 15px;
-      color: var(--primary);
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>バレー部 配車アプリ</title>
+<style>
+:root{
+  --primary:#e8520a; --primary-dark:#c23d00; --success:#1a9e5c; --warning:#f0a500;
+  --danger:#e03010; --bg:#fff8f3; --card:#ffffff; --text:#333; --muted:#999;
+  --border:#f0d8c8; --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hiragino Sans','Meiryo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:30px;}
+.header{background:linear-gradient(90deg,#e03010 0%,#e8520a 40%,#f0a500 80%,#d4a800 100%);color:#fff;padding:16px 20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:center;}
+.header-text h1{font-size:18px;font-weight:bold;}
+.header-text .subtitle{font-size:12px;opacity:.85;margin-top:2px;}
+.manual-link{flex-shrink:0;background:rgba(255,255,255,.2);color:#fff;text-decoration:none;font-size:12px;font-weight:bold;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.5);white-space:nowrap;}
+.manual-link:active{background:rgba(255,255,255,.35);}
+.tab-nav{display:flex;background:#fff;border-bottom:2px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{flex:1;min-width:74px;padding:12px 6px;border:none;background:none;font-size:12.5px;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;transition:.2s;}
+.tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:bold;}
+.content{padding:16px;max-width:600px;margin:0 auto;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.card-title{font-size:15px;font-weight:bold;color:var(--primary);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.form-group{margin-bottom:12px;}
+.form-group label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:15px;font-family:inherit;background:#fff;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--primary);}
+.row2{display:flex;gap:8px;}
+.row2 > div{flex:1;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border:none;border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer;transition:.2s;font-weight:500;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-success{background:var(--success);color:#fff;}
+.btn-warning{background:var(--warning);color:#333;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-outline{background:#fff;color:var(--primary);border:1.5px solid var(--primary);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-block{width:100%;justify-content:center;}
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.list-item:last-child{border-bottom:none;}
+.list-item-name{font-size:15px;font-weight:500;}
+.list-item-sub{font-size:12px;color:var(--muted);}
+.attendance-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;}
+.attendance-item:last-child{border-bottom:none;}
+.attendance-name{flex:1;font-size:15px;}
+.attendance-grade{font-size:12px;color:var(--muted);margin-left:4px;}
+.status-btns{display:flex;gap:6px;}
+.status-btn{padding:5px 10px;border-radius:6px;border:1.5px solid;font-size:12px;cursor:pointer;font-family:inherit;font-weight:500;transition:.15s;background:#fff;}
+.status-btn.present{border-color:var(--success);color:var(--success);}
+.status-btn.present.active{background:var(--success);color:#fff;}
+.status-btn.absent{border-color:var(--danger);color:var(--danger);}
+.status-btn.absent.active{background:var(--danger);color:#fff;}
+.parent-check-item{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:12px;cursor:pointer;}
+.parent-check-item:last-child{border-bottom:none;}
+.parent-check-item input[type="checkbox"]{width:20px;height:20px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;}
+.parent-check-name{flex:1;font-size:15px;font-weight:500;}
+.parent-check-cap{font-size:12px;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:10px;}
+.parent-check-item.checked .parent-check-name{color:var(--primary);}
+.assign-board{display:flex;flex-direction:column;gap:12px;}
+.car-zone{background:#fff;border:2px solid var(--border);border-radius:var(--radius);padding:12px;min-height:70px;}
+.car-zone-header{font-size:14px;font-weight:bold;color:var(--primary-dark);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+.car-capacity{font-size:12px;color:var(--muted);background:var(--bg);padding:2px 8px;border-radius:10px;}
+.car-capacity.full{color:var(--danger);background:#fce8e6;}
+.passenger-list{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;}
+.passenger-chip{display:inline-flex;align-items:center;gap:6px;background:#e8f0fe;color:var(--primary-dark);padding:5px 10px;border-radius:20px;font-size:13px;border:1px solid #c5d5f7;}
+.passenger-chip select{border:none;background:transparent;font-size:12px;font-family:inherit;color:var(--primary-dark);}
+.unassigned-zone{background:#fff8e1;border:2px dashed var(--warning);border-radius:var(--radius);padding:12px;min-height:54px;}
+.unassigned-zone-header{font-size:13px;color:#856404;margin-bottom:8px;font-weight:bold;}
+.line-text-area{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;line-height:1.6;min-height:200px;background:#f9f9f9;resize:vertical;}
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:12px;font-size:14px;}
+.alert-info{background:#e8f0fe;color:#1a56c4;}
+.alert-success{background:#e6f4ea;color:#137333;}
+.alert-warning{background:#fef9e7;color:#856404;}
+.alert-error{background:#fce8e6;color:#c5221f;}
+.event-selector{width:100%;padding:12px;border:2px solid var(--primary);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;margin-bottom:16px;}
+.empty-state{text-align:center;padding:30px;color:var(--muted);font-size:14px;}
+.empty-state .emoji{font-size:36px;display:block;margin-bottom:10px;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+</style>
 </head>
 <body>
 
-<!-- ローディングオーバーレイ -->
-<div id="loading-overlay">
-  <div class="ov-spinner"></div>
-  <div class="ov-msg" id="loading-msg">処理中...</div>
+<div class="header">
+  <div class="header-text">
+    <h1>🏐 バレー部 配車アプリ</h1>
+    <div class="subtitle">配車係専用ツール（このスマホ内にデータ保存）</div>
+  </div>
+  <a class="manual-link" href="manual.html" target="_blank">📖 マニュアル<br>はこちら</a>
 </div>
 
-<div class="top-fixed">
-  <div class="header">
-    <h1>🏐 バレー部 配車アプリ</h1>
-    <div class="subtitle">配車係専用ツール</div>
-  </div>
-
-  <div class="tab-nav">
-    <button class="tab-btn active" onclick="switchTab('tab-event', this)">📅 イベント</button>
-    <button class="tab-btn" onclick="switchTab('tab-members', this)">👥 メンバー</button>
-    <button class="tab-btn" onclick="switchTab('tab-attendance', this)">✅ 出欠</button>
-    <button class="tab-btn" onclick="switchTab('tab-assign', this)">🚗 配車</button>
-    <button class="tab-btn" onclick="switchTab('tab-line', this)">📢 LINE共有</button>
-  </div>
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('tab-event',this)">📅 イベント</button>
+  <button class="tab-btn" onclick="switchTab('tab-members',this)">👥 メンバー</button>
+  <button class="tab-btn" onclick="switchTab('tab-parents',this)">🚙 保護者</button>
+  <button class="tab-btn" onclick="switchTab('tab-attendance',this)">✅ 出欠/配車</button>
+  <button class="tab-btn" onclick="switchTab('tab-line',this)">📢 LINE共有</button>
+  <button class="tab-btn" onclick="switchTab('tab-data',this)">💾 データ</button>
 </div>
 
 <div class="content">
 
-  <!-- ========== タブ：イベント ========== -->
+  <!-- ===== イベント ===== -->
   <div id="tab-event" class="tab-panel active">
     <div class="card">
       <div class="card-title">📅 新しいイベントを追加</div>
-      <div class="form-group">
-        <label>イベント名（例：春季大会）</label>
-        <input type="text" id="ev-name" placeholder="イベント名を入力">
+      <div class="form-group"><label>イベント名（例：春季大会）</label><input type="text" id="ev-name"></div>
+      <div class="row2">
+        <div class="form-group"><label>日付</label><input type="date" id="ev-date"></div>
+        <div class="form-group"><label>集合時間</label><input type="time" id="ev-time"></div>
       </div>
-      <div class="form-group">
-        <label>日付</label>
-        <input type="date" id="ev-date">
-      </div>
-      <div class="form-group">
-        <label>集合場所</label>
-        <input type="text" id="ev-place" placeholder="例：体育館前">
-      </div>
-      <div class="form-group">
-        <label>集合時間</label>
-        <input type="time" id="ev-time">
-      </div>
+      <div class="form-group"><label>集合場所</label><input type="text" id="ev-place" placeholder="例：体育館前"></div>
       <button class="btn btn-primary btn-block" onclick="addEvent()">＋ 追加する</button>
     </div>
-
     <div class="card">
       <div class="card-title">📋 イベント一覧</div>
-      <div id="event-list"><div class="loading"><div class="spinner"></div><br>読み込み中...</div></div>
+      <div id="event-list"></div>
     </div>
   </div>
 
-  <!-- ========== タブ：メンバー ========== -->
+  <!-- ===== メンバー ===== -->
   <div id="tab-members" class="tab-panel">
     <div class="card">
       <div class="card-title">👤 メンバーを追加</div>
-      <div class="form-group">
-        <label>名前</label>
-        <input type="text" id="mb-name" placeholder="例：田中 太郎">
-      </div>
-      <div class="form-group">
-        <label>学年</label>
-        <input type="text" id="mb-grade" placeholder="例：2年">
+      <div class="row2">
+        <div class="form-group"><label>名前</label><input type="text" id="mb-name" placeholder="例：山田 太郎"></div>
+        <div class="form-group" style="max-width:90px;"><label>学年</label><input type="text" id="mb-grade" placeholder="例：2年"></div>
       </div>
       <button class="btn btn-primary btn-block" onclick="addMember()">＋ 追加する</button>
     </div>
-
     <div class="card">
-      <div class="card-title">👥 メンバー一覧</div>
-      <div id="member-list"><div class="loading"><div class="spinner"></div><br>読み込み中...</div></div>
+      <div class="card-title">👥 メンバー一覧（<span id="member-count">0</span>名）</div>
+      <div id="member-list"></div>
     </div>
   </div>
 
-  <!-- ========== タブ：出欠確認 ========== -->
+  <!-- ===== 保護者 ===== -->
+  <div id="tab-parents" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🚙 保護者（車を出せる方）を追加</div>
+      <div class="alert alert-info" style="font-size:13px;">ここに登録した方が、「出欠/配車」タブで車として選べるようになります</div>
+      <div class="row2">
+        <div class="form-group"><label>保護者名</label><input type="text" id="pr-name" placeholder="例：山田"></div>
+        <div class="form-group" style="max-width:70px;"><label>学年</label><input type="text" id="pr-grade" placeholder="2年"></div>
+      </div>
+      <div class="form-group" style="max-width:120px;"><label>定員（運転手含む）</label><input type="number" id="pr-capacity" value="4" min="1" max="10"></div>
+      <button class="btn btn-primary btn-block" onclick="addParent()">＋ 追加する</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🚙 保護者一覧（<span id="parent-count">0</span>名）</div>
+      <div id="parent-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== 出欠/配車 ===== -->
   <div id="tab-attendance" class="tab-panel">
     <div class="card">
       <div class="card-title">📅 イベントを選択</div>
@@ -446,14 +165,10 @@
         <option value="">-- イベントを選んでください --</option>
       </select>
 
-      <!-- 車両登録：保護者チェックリスト -->
       <div id="car-form-section" style="display:none;">
-        <div class="card-title" style="margin-top:12px;">🚗 車を出してもらう保護者にチェック</div>
-        <div class="alert alert-info" style="font-size:13px; margin-bottom:10px;">
-          チェックを入れると車として登録されます
-        </div>
+        <div class="card-title" style="margin-top:4px;">🚗 車を出してもらう保護者にチェック</div>
+        <div class="alert alert-info" style="font-size:13px;">チェックを入れると、この回の車として登録されます</div>
         <div id="parent-checklist"></div>
-        <div id="car-list" style="margin-top:8px;"></div>
       </div>
     </div>
 
@@ -461,33 +176,17 @@
       <div class="card-title">✅ 出欠を入力</div>
       <div class="alert alert-info">全員「出席」がデフォルトです。欠席の人だけ❌を押してください</div>
       <div id="attendance-list"></div>
-      <button class="btn btn-success btn-block" style="margin-top:14px;" onclick="saveAttendance()">💾 保存する</button>
-    </div>
-  </div>
-
-  <!-- ========== タブ：配車 ========== -->
-  <div id="tab-assign" class="tab-panel">
-    <div class="card">
-      <div class="card-title">📅 イベントを選択</div>
-      <select class="event-selector" id="assign-event-sel" onchange="loadAssign()">
-        <option value="">-- イベントを選んでください --</option>
-      </select>
-      <button class="btn btn-primary btn-block" onclick="autoAssign()" id="auto-assign-btn" style="display:none;">
-        ⚡ 自動で振り分ける
-      </button>
     </div>
 
     <div id="assign-board-section" style="display:none;" class="card">
-      <div class="card-title">🚗 配車ボード（ドラッグで入れ替え可）</div>
-      <div class="alert alert-info" style="font-size:13px;">
-        名前をドラッグして、別の車に移動できます
-      </div>
+      <div class="card-title">🚗 配車</div>
+      <div class="alert alert-info" style="font-size:13px;">各メンバーの右側で乗る車を選んでください</div>
+      <button class="btn btn-primary btn-block" onclick="autoAssign()" style="margin-bottom:12px;">⚡ 自動で振り分ける</button>
       <div id="assign-board" class="assign-board"></div>
-      <button class="btn btn-success btn-block" style="margin-top:14px;" onclick="saveAssignment()">💾 配車を保存</button>
     </div>
   </div>
 
-  <!-- ========== タブ：LINE共有 ========== -->
+  <!-- ===== LINE共有 ===== -->
   <div id="tab-line" class="tab-panel">
     <div class="card">
       <div class="card-title">📅 イベントを選択</div>
@@ -495,530 +194,712 @@
         <option value="">-- イベントを選んでください --</option>
       </select>
     </div>
-
     <div id="line-section" style="display:none;" class="card">
       <div class="card-title">📢 LINE用メッセージ</div>
       <textarea class="line-text-area" id="line-text" readonly></textarea>
-      <button class="btn btn-success btn-block" style="margin-top:12px;" onclick="copyLineText()">
-        📋 コピーする
-      </button>
-      <div id="copy-msg" class="alert alert-success" style="display:none; margin-top:10px; text-align:center;">
-        コピーしました！LINEに貼り付けてください 📱
-      </div>
+      <button class="btn btn-success btn-block" style="margin-top:12px;" onclick="copyLineText()">📋 コピーする</button>
     </div>
   </div>
 
-</div><!-- /content -->
+  <!-- ===== データ管理 ===== -->
+  <div id="tab-data" class="tab-panel">
+    <div class="card">
+      <div class="card-title">💾 データのバックアップ</div>
+      <div class="alert alert-warning" style="font-size:13px;">
+        このアプリのデータは、今お使いの<b>このブラウザの中だけ</b>に保存されます。スマホを変えたり、ブラウザのデータを消すと内容が消えます。<br><br>
+        定期的に「書き出す」でファイル保存しておくと安心です。引き継ぎ時もこのファイルを渡せばOKです。
+      </div>
+      <button class="btn btn-success btn-block" onclick="exportData()">⬇️ データを書き出す（バックアップ）</button>
+      <div style="margin-top:10px;">
+        <label class="btn btn-outline btn-block" style="cursor:pointer; text-align:center;">
+          ⬆️ ファイルから読み込む（復元）
+          <input type="file" accept=".json" style="display:none;" onchange="importData(event)">
+        </label>
+      </div>
+      <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+        <div class="form-group">
+          <label>または、JSONのテキストを貼り付けて読み込む</label>
+          <textarea id="import-text" rows="6" placeholder="ここにJSONを貼り付け"></textarea>
+        </div>
+        <button class="btn btn-success btn-block" onclick="importDataFromText()">📋 貼り付けたデータを読み込む</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ データの初期化</div>
+      <div class="alert alert-error" style="font-size:13px;">全データを削除して最初の状態（サンプルデータ）に戻します。先にバックアップを取ることをおすすめします。</div>
+      <button class="btn btn-danger btn-block" onclick="resetData()">🗑️ 全データを初期化する</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 // ============================================================
-// 状態管理
+// データ管理（localStorage）
 // ============================================================
-let currentEvents = [];
-let currentMembers = [];
-let currentAttendance = [];
-let currentCars = [];
-let currentParents = [];
-let dragSrcChip = null;
+const STORAGE_KEY = 'haisya_app_data_v1';
+
+const SAMPLE_DATA = {
+  members: [
+    {id:'M1', name:'山田 太郎', grade:'3年', note:''},
+    {id:'M2', name:'佐藤 健', grade:'2年', note:''},
+    {id:'M3', name:'鈴木 翼', grade:'1年', note:''}
+  ],
+  parents: [
+    {id:'P1', name:'山田', grade:'3年', capacity:4, note:''},
+    {id:'P2', name:'佐藤', grade:'2年', capacity:5, note:''}
+  ],
+  events: [],
+  cars: {},      // { eventId: [{id, driverName, capacity}] }
+  attendance: {} // { eventId: { memberId: {status, carId, driverName} } }
+};
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return JSON.parse(JSON.stringify(SAMPLE_DATA));
+    const d = JSON.parse(raw);
+    d.cars = d.cars || {};
+    d.attendance = d.attendance || {};
+    return d;
+  }catch(e){
+    return JSON.parse(JSON.stringify(SAMPLE_DATA));
+  }
+}
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+}
+
+let DB = loadData();
 
 // ============================================================
 // ユーティリティ
 // ============================================================
-/** 名前に「さん」を1回だけ付ける */
-function addSan(name) {
-  if (!name) return '';
+function genId(prefix){
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+function addSan(name){
+  if(!name) return '';
   return name.endsWith('さん') ? name : name + 'さん';
 }
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 1800);
+}
+function formatDate(dateStr){
+  if(!dateStr) return '';
+  const d = new Date(dateStr+'T00:00:00');
+  if(isNaN(d.getTime())) return dateStr;
+  const days = ['日','月','火','水','木','金','土'];
+  return `${d.getFullYear()}/${('0'+(d.getMonth()+1)).slice(-2)}/${('0'+d.getDate()).slice(-2)}（${days[d.getDay()]}）`;
+}
 
 // ============================================================
-// ローディング表示
+// 初期化・タブ切り替え
 // ============================================================
-function showLoading(msg) {
-  document.getElementById('loading-msg').textContent = msg || '処理中...';
-  document.getElementById('loading-overlay').classList.add('show');
-}
-function hideLoading() {
-  document.getElementById('loading-overlay').classList.remove('show');
-}
-
-// ============================================================
-// 初期化
-// ============================================================
-window.onload = function() {
-  loadEvents();
-  loadMembers();
-  loadParents();
+window.onload = function(){
+  renderEventList();
+  renderMemberList();
+  renderParentList();
+  populateEventSelectors();
 };
 
-// ============================================================
-// タブ切り替え
-// ============================================================
-function switchTab(tabId, btn) {
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+function switchTab(tabId, btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById(tabId).classList.add('active');
-  if (btn) btn.classList.add('active');
-
-  // タブごとの初期化
-  if (tabId === 'tab-attendance') {
-    populateEventSelectors(['att-event-sel']);
-    populateParentSelector();
+  if(btn) btn.classList.add('active');
+  if(tabId==='tab-attendance'){
+    populateEventSelectors();
   }
-  if (tabId === 'tab-assign') populateEventSelectors(['assign-event-sel']);
-  if (tabId === 'tab-line') populateEventSelectors(['line-event-sel']);
+  if(tabId==='tab-line'){
+    populateEventSelectors();
+    loadLineText(); // タブを開くたびに最新の出欠・配車内容で文章を作り直す
+  }
 }
 
 // ============================================================
 // イベント
 // ============================================================
-function loadEvents() {
+function renderEventList(){
   const el = document.getElementById('event-list');
-  el.innerHTML = '<div class="alert alert-info">GASに接続中...</div>';
-  google.script.run
-    .withSuccessHandler(events => {
-      currentEvents = events || [];
-      renderEventList();
-      populateEventSelectors(['att-event-sel', 'assign-event-sel', 'line-event-sel']);
-    })
-    .withFailureHandler(err => {
-      el.innerHTML = '<div class="alert alert-error">エラー: ' + (err.message || JSON.stringify(err)) + '</div>';
-    })
-    .getEvents();
-}
-
-function renderEventList() {
-  const el = document.getElementById('event-list');
-  if (!currentEvents.length) {
+  if(!DB.events.length){
     el.innerHTML = '<div class="empty-state"><span class="emoji">📅</span>イベントがありません</div>';
     return;
   }
-  el.innerHTML = currentEvents.map(e => `
+  const sorted = [...DB.events].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+  el.innerHTML = sorted.map(e=>`
     <div class="list-item">
       <div>
-        <div class="list-item-name">${e.name}</div>
-        <div class="list-item-sub">${e.date}　${e.place || ''}　${e.meetTime || ''}</div>
+        <div class="list-item-name">${escapeHtml(e.name)}</div>
+        <div class="list-item-sub">${formatDate(e.date)}　${e.place?escapeHtml(e.place)+'　':''}${e.meetTime?'集合 '+e.meetTime:''}</div>
       </div>
       <button class="btn btn-danger btn-sm" onclick="deleteEvent('${e.id}')">削除</button>
     </div>
   `).join('');
 }
 
-function addEvent() {
+function addEvent(){
   const name = document.getElementById('ev-name').value.trim();
   const date = document.getElementById('ev-date').value;
   const place = document.getElementById('ev-place').value.trim();
   const time = document.getElementById('ev-time').value;
-  if (!name || !date) { alert('イベント名と日付は必須です'); return; }
-  showLoading('イベントを追加中...');
-  google.script.run
-    .withSuccessHandler(() => {
-      document.getElementById('ev-name').value = '';
-      document.getElementById('ev-date').value = '';
-      document.getElementById('ev-place').value = '';
-      document.getElementById('ev-time').value = '';
-      hideLoading();
-      loadEvents();
-    })
-    .withFailureHandler(err => { hideLoading(); alert('エラー: ' + err.message); })
-    .addEvent(name, date, place, time, '');
+  if(!name || !date){ alert('イベント名と日付は必須です'); return; }
+  DB.events.push({id: genId('E'), name, date, place, meetTime: time, note:''});
+  saveData();
+  document.getElementById('ev-name').value='';
+  document.getElementById('ev-date').value='';
+  document.getElementById('ev-place').value='';
+  document.getElementById('ev-time').value='';
+  renderEventList();
+  populateEventSelectors();
+  toast('イベントを追加しました');
 }
 
-function deleteEvent(id) {
-  if (!confirm('このイベントを削除しますか？')) return;
-  google.script.run.withSuccessHandler(() => loadEvents()).deleteEvent(id);
+function deleteEvent(id){
+  if(!confirm('このイベントを削除しますか？\n（出欠・配車データも一緒に削除されます）')) return;
+  DB.events = DB.events.filter(e=>e.id!==id);
+  delete DB.cars[id];
+  delete DB.attendance[id];
+  saveData();
+  renderEventList();
+  populateEventSelectors();
+  // 選択中だったら出欠/LINEタブを隠す
+  if(document.getElementById('att-event-sel').value===id){
+    document.getElementById('att-event-sel').value='';
+    document.getElementById('car-form-section').style.display='none';
+    document.getElementById('attendance-section').style.display='none';
+    document.getElementById('assign-board-section').style.display='none';
+  }
+  if(document.getElementById('line-event-sel').value===id){
+    document.getElementById('line-event-sel').value='';
+    document.getElementById('line-section').style.display='none';
+  }
 }
 
-function populateEventSelectors(ids) {
-  if (!currentEvents) return;
-  ids.forEach(id => {
+function populateEventSelectors(){
+  const sorted = [...DB.events].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+  ['att-event-sel','line-event-sel'].forEach(id=>{
     const sel = document.getElementById(id);
-    if (!sel) return;
     const val = sel.value;
     sel.innerHTML = '<option value="">-- イベントを選んでください --</option>' +
-      currentEvents.map(e => `<option value="${e.id}">${e.name}（${e.date}）</option>`).join('');
-    sel.value = val;
+      sorted.map(e=>`<option value="${e.id}">${escapeHtml(e.name)}（${formatDate(e.date)}）</option>`).join('');
+    if(sorted.find(e=>e.id===val)) sel.value = val;
   });
 }
 
 // ============================================================
 // メンバー
 // ============================================================
-function loadMembers() {
-  google.script.run
-    .withSuccessHandler(members => {
-      currentMembers = members || [];
-      renderMemberList();
-    })
-    .withFailureHandler(err => {
-      document.getElementById('member-list').innerHTML =
-        '<div class="alert alert-error">読み込みエラー: ' + err.message + '</div>';
-    })
-    .getMembers();
-}
-
-function renderMemberList() {
+function renderMemberList(){
   const el = document.getElementById('member-list');
-  if (!currentMembers.length) {
+  document.getElementById('member-count').textContent = DB.members.length;
+  if(!DB.members.length){
     el.innerHTML = '<div class="empty-state"><span class="emoji">👥</span>メンバーがいません</div>';
     return;
   }
-  el.innerHTML = currentMembers.map(m => `
+  el.innerHTML = DB.members.map(m=>`
     <div class="list-item">
       <div>
-        <div class="list-item-name">${m.name}</div>
-        <div class="list-item-sub">${m.grade || ''}</div>
+        <div class="list-item-name">${escapeHtml(m.name)}</div>
+        <div class="list-item-sub">${escapeHtml(m.grade||'')}</div>
       </div>
       <button class="btn btn-danger btn-sm" onclick="deleteMember('${m.id}')">削除</button>
     </div>
   `).join('');
 }
 
-function addMember() {
+function addMember(){
   const name = document.getElementById('mb-name').value.trim();
   const grade = document.getElementById('mb-grade').value.trim();
-  if (!name) { alert('名前を入力してください'); return; }
-  google.script.run.withSuccessHandler(() => {
-    document.getElementById('mb-name').value = '';
-    document.getElementById('mb-grade').value = '';
-    loadMembers();
-  }).addMember(name, grade, '');
+  if(!name){ alert('名前を入力してください'); return; }
+  DB.members.push({id: genId('M'), name, grade, note:''});
+  saveData();
+  document.getElementById('mb-name').value='';
+  document.getElementById('mb-grade').value='';
+  renderMemberList();
+  toast('メンバーを追加しました');
 }
 
-function deleteMember(id) {
-  if (!confirm('このメンバーを削除しますか？')) return;
-  google.script.run.withSuccessHandler(() => loadMembers()).deleteMember(id);
+function deleteMember(id){
+  if(!confirm('このメンバーを削除しますか？')) return;
+  DB.members = DB.members.filter(m=>m.id!==id);
+  // 各イベントの出欠データからも削除
+  Object.keys(DB.attendance).forEach(eid=>{
+    delete DB.attendance[eid][id];
+  });
+  saveData();
+  renderMemberList();
 }
 
 // ============================================================
 // 保護者
 // ============================================================
-function loadParents() {
-  google.script.run
-    .withSuccessHandler(parents => {
-      currentParents = parents || [];
-      populateParentSelector();
-    })
-    .withFailureHandler(err => {
-      console.error('保護者読み込みエラー:', err.message);
-    })
-    .getParents();
-}
-
-/** 保護者チェックリストを描画する */
-function renderParentChecklist() {
-  const el = document.getElementById('parent-checklist');
-  if (!el) return;
-  const eventId = document.getElementById('att-event-sel').value;
-  if (!currentParents.length) {
-    el.innerHTML = '<div style="color:#888;font-size:13px;">保護者データがありません</div>';
+function renderParentList(){
+  const el = document.getElementById('parent-list');
+  document.getElementById('parent-count').textContent = DB.parents.length;
+  if(!DB.parents.length){
+    el.innerHTML = '<div class="empty-state"><span class="emoji">🚙</span>保護者が登録されていません</div>';
     return;
   }
-  // 登録済みの車のドライバー名リストを作成（「さん」なしで比較）
-  const registeredDrivers = currentCars.map(c => c.driverName.replace(/さん$/, ''));
-
-  el.innerHTML = currentParents.map(p => {
-    const checked = registeredDrivers.includes(p.name);
+  el.innerHTML = DB.parents.map(p=>{
+    if(editingParentId===p.id){
+      return `
+        <div class="list-item" style="flex-direction:column; align-items:stretch; gap:8px; padding:12px 0;">
+          <div class="row2">
+            <div class="form-group" style="margin-bottom:0;"><label>名前</label><input type="text" id="edit-pr-name-${p.id}" value="${escapeHtml(p.name)}"></div>
+            <div class="form-group" style="margin-bottom:0; max-width:70px;"><label>学年</label><input type="text" id="edit-pr-grade-${p.id}" value="${escapeHtml(p.grade||'')}"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0; max-width:120px;"><label>定員</label><input type="number" id="edit-pr-capacity-${p.id}" value="${p.capacity}" min="1" max="10"></div>
+          <div class="row2">
+            <button class="btn btn-success btn-block" onclick="saveParentEdit('${p.id}')">💾 保存</button>
+            <button class="btn btn-outline btn-block" onclick="cancelParentEdit()">キャンセル</button>
+          </div>
+        </div>
+      `;
+    }
     return `
-      <label class="parent-check-item ${checked ? 'checked' : ''}" id="pc-${p.id}">
-        <input type="checkbox" ${checked ? 'checked' : ''}
-          onchange="onParentCheck('${p.id}', '${p.name}', ${p.capacity}, this)">
-        <span class="parent-check-name">${addSan(p.name)}</span>
-        <span class="parent-check-cap">定員${p.capacity}名・${p.grade}</span>
+    <div class="list-item">
+      <div>
+        <div class="list-item-name">${addSan(escapeHtml(p.name))}</div>
+        <div class="list-item-sub">${escapeHtml(p.grade||'')}　定員${p.capacity}名</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="startParentEdit('${p.id}')">編集</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteParent('${p.id}')">削除</button>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+let editingParentId = null;
+function startParentEdit(id){
+  editingParentId = id;
+  renderParentList();
+}
+function cancelParentEdit(){
+  editingParentId = null;
+  renderParentList();
+}
+function saveParentEdit(id){
+  const name = document.getElementById(`edit-pr-name-${id}`).value.trim();
+  const grade = document.getElementById(`edit-pr-grade-${id}`).value.trim();
+  const capacity = Number(document.getElementById(`edit-pr-capacity-${id}`).value) || 1;
+  if(!name){ alert('名前を入力してください'); return; }
+  const p = DB.parents.find(x=>x.id===id);
+  p.name = name; p.grade = grade; p.capacity = capacity;
+
+  // 既存イベントで登録済みの車情報も更新する
+  Object.values(DB.cars).forEach(carList=>{
+    carList.forEach(c=>{
+      if(c.parentId===id){
+        c.driverName = name;
+        c.capacity = capacity;
+      }
+    });
+  });
+
+  saveData();
+  editingParentId = null;
+  renderParentList();
+  toast('保護者情報を更新しました');
+}
+
+function addParent(){
+  const name = document.getElementById('pr-name').value.trim();
+  const grade = document.getElementById('pr-grade').value.trim();
+  const capacity = Number(document.getElementById('pr-capacity').value) || 4;
+  if(!name){ alert('名前を入力してください'); return; }
+  DB.parents.push({id: genId('P'), name, grade, capacity, note:''});
+  saveData();
+  document.getElementById('pr-name').value='';
+  document.getElementById('pr-grade').value='';
+  document.getElementById('pr-capacity').value='4';
+  renderParentList();
+  toast('保護者を追加しました');
+}
+
+function deleteParent(id){
+  if(!confirm('この保護者を削除しますか？')) return;
+  DB.parents = DB.parents.filter(p=>p.id!==id);
+  saveData();
+  renderParentList();
+}
+
+// ============================================================
+// 出欠・配車
+// ============================================================
+function getAttendanceForEvent(eventId){
+  if(!DB.attendance[eventId]) DB.attendance[eventId] = {};
+  const att = DB.attendance[eventId];
+  // メンバー全員分を確保（デフォルト出席）
+  DB.members.forEach(m=>{
+    if(!att[m.id]){
+      att[m.id] = {status:'出席', carId:'', driverName:''};
+    }
+  });
+  return att;
+}
+function getCarsForEvent(eventId){
+  if(!DB.cars[eventId]) DB.cars[eventId] = [];
+  return DB.cars[eventId];
+}
+
+function loadAttendance(){
+  const eventId = document.getElementById('att-event-sel').value;
+  if(!eventId){
+    document.getElementById('car-form-section').style.display='none';
+    document.getElementById('attendance-section').style.display='none';
+    document.getElementById('assign-board-section').style.display='none';
+    return;
+  }
+  document.getElementById('car-form-section').style.display='block';
+  document.getElementById('attendance-section').style.display='block';
+  document.getElementById('assign-board-section').style.display='block';
+  getAttendanceForEvent(eventId);
+  getCarsForEvent(eventId);
+  renderParentChecklist();
+  renderAttendanceList();
+  renderAssignBoard();
+}
+
+// --- 保護者チェックリスト（車登録） ---
+function renderParentChecklist(){
+  const eventId = document.getElementById('att-event-sel').value;
+  const el = document.getElementById('parent-checklist');
+  if(!DB.parents.length){
+    el.innerHTML = '<div style="color:#888;font-size:13px;">保護者が登録されていません。「保護者」タブから登録してください。</div>';
+    return;
+  }
+  const cars = getCarsForEvent(eventId);
+  el.innerHTML = DB.parents.map(p=>{
+    const checked = cars.some(c=>c.parentId===p.id);
+    return `
+      <label class="parent-check-item ${checked?'checked':''}">
+        <input type="checkbox" ${checked?'checked':''} onchange="onParentCheck('${p.id}', this)">
+        <span class="parent-check-name">${addSan(escapeHtml(p.name))}</span>
+        <span class="parent-check-cap">定員${p.capacity}名・${escapeHtml(p.grade||'')}</span>
       </label>
     `;
   }).join('');
 }
 
-/** チェックを入れたら車を追加、外したら削除 */
-function onParentCheck(parentId, parentName, capacity, checkbox) {
+function onParentCheck(parentId, checkbox){
   const eventId = document.getElementById('att-event-sel').value;
-  const driverLabel = parentName;
+  const cars = getCarsForEvent(eventId);
+  const parent = DB.parents.find(p=>p.id===parentId);
   const label = checkbox.closest('label');
 
-  if (checkbox.checked) {
+  if(checkbox.checked){
     label.classList.add('checked');
-    showLoading('車を登録中...');
-    // 「さん」なしの名前でDBに保存する
-    const driverNameClean = parentName.replace(/さん$/, '');
-    google.script.run
-      .withSuccessHandler(() => { hideLoading(); loadCars(eventId); })
-      .withFailureHandler(err => { hideLoading(); alert('エラー: ' + err.message); })
-      .addCar(eventId, driverNameClean, capacity, '');
-  } else {
+    cars.push({id: genId('C'), parentId: parent.id, driverName: parent.name, capacity: parent.capacity});
+  }else{
     label.classList.remove('checked');
-    const car = currentCars.find(c => c.driverName.replace(/さん$/, '') === driverLabel);
-    if (car) {
-      showLoading('車を削除中...');
-      google.script.run
-        .withSuccessHandler(() => { hideLoading(); loadCars(eventId); })
-        .withFailureHandler(err => { hideLoading(); alert('エラー: ' + err.message); })
-        .deleteCar(car.id);
+    const idx = cars.findIndex(c=>c.parentId===parentId);
+    if(idx>=0){
+      const removedCarId = cars[idx].id;
+      cars.splice(idx,1);
+      // この車に割り当てられていたメンバーを未割当に戻す
+      const att = getAttendanceForEvent(eventId);
+      Object.values(att).forEach(a=>{
+        if(a.carId===removedCarId){ a.carId=''; a.driverName=''; }
+      });
     }
   }
+  saveData();
+  renderAssignBoard();
 }
 
-// ============================================================
-// 出欠確認
-// ============================================================
-function loadAttendance() {
+// --- 出欠リスト ---
+function renderAttendanceList(){
   const eventId = document.getElementById('att-event-sel').value;
-  if (!eventId) return;
-  document.getElementById('car-form-section').style.display = 'block';
-  document.getElementById('attendance-section').style.display = 'none';
-  loadCars(eventId);
-
-  google.script.run.withSuccessHandler(data => {
-    currentAttendance = data.attendance;
-    renderAttendanceList();
-    document.getElementById('attendance-section').style.display = 'block';
-  }).getAttendanceData(eventId);
-}
-
-function loadCars(eventId) {
-  google.script.run.withSuccessHandler(cars => {
-    currentCars = cars;
-    renderCarList();
-    renderParentChecklist();
-  }).getCars(eventId);
-}
-
-function renderCarList() {
-  const el = document.getElementById('car-list');
-  if (!currentCars.length) {
-    el.innerHTML = '<div style="color:#888;font-size:13px;padding:6px 0;">まだ車が登録されていません</div>';
-    return;
-  }
-  el.innerHTML = currentCars.map(c => `
-    <div class="list-item">
-      <div>
-        <div class="list-item-name">🚗 ${addSan(c.driverName)}</div>
-        <div class="list-item-sub">定員 ${c.capacity}名</div>
-      </div>
-      <button class="btn btn-danger btn-sm" onclick="deleteCar('${c.id}')">削除</button>
-    </div>
-  `).join('');
-}
-
-
-function deleteCar(id) {
-  if (!confirm('この車を削除しますか？')) return;
-  const eventId = document.getElementById('att-event-sel').value;
-  google.script.run.withSuccessHandler(() => loadCars(eventId)).deleteCar(id);
-}
-
-function renderAttendanceList() {
+  const att = getAttendanceForEvent(eventId);
   const el = document.getElementById('attendance-list');
-  if (!currentAttendance.length) {
+  if(!DB.members.length){
     el.innerHTML = '<div class="empty-state"><span class="emoji">👥</span>メンバーが登録されていません</div>';
     return;
   }
-  // 出席・欠席の人数を集計してヘッダーに表示
-  const presentCount = currentAttendance.filter(a => a.status === '出席').length;
-  const absentCount  = currentAttendance.filter(a => a.status === '欠席').length;
+  const presentCount = DB.members.filter(m=>att[m.id].status==='出席').length;
+  const absentCount = DB.members.length - presentCount;
 
   el.innerHTML = `
     <div style="display:flex; gap:10px; margin-bottom:10px; font-size:13px;">
       <span style="color:var(--success); font-weight:bold;">✅ 出席 ${presentCount}名</span>
       <span style="color:var(--danger); font-weight:bold;">❌ 欠席 ${absentCount}名</span>
     </div>
-  ` + currentAttendance.map((a, i) => `
-    <div class="attendance-item" style="${a.status === '欠席' ? 'opacity:0.5;' : ''}">
-      <div class="attendance-name">
-        ${a.memberName}<span class="attendance-grade">${a.grade || ''}</span>
-      </div>
+  ` + DB.members.map(m=>{
+    const a = att[m.id];
+    return `
+    <div class="attendance-item" style="${a.status==='欠席'?'opacity:0.5;':''}">
+      <div class="attendance-name">${escapeHtml(m.name)}<span class="attendance-grade">${escapeHtml(m.grade||'')}</span></div>
       <div class="status-btns">
-        <button class="status-btn present ${a.status === '出席' ? 'active' : ''}"
-          onclick="setStatus(${i}, '出席')">✅ 出席</button>
-        <button class="status-btn absent ${a.status === '欠席' ? 'active' : ''}"
-          onclick="setStatus(${i}, '欠席')">❌ 欠席</button>
+        <button class="status-btn present ${a.status==='出席'?'active':''}" onclick="setStatus('${m.id}','出席')">✅ 出席</button>
+        <button class="status-btn absent ${a.status==='欠席'?'active':''}" onclick="setStatus('${m.id}','欠席')">❌ 欠席</button>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
-function setStatus(index, status) {
-  currentAttendance[index].status = status;
-  renderAttendanceList();
-}
-
-function saveAttendance() {
+function setStatus(memberId, status){
   const eventId = document.getElementById('att-event-sel').value;
-  if (!eventId) return;
-  showLoading('出欠を保存中...');
-  google.script.run
-    .withSuccessHandler(() => { hideLoading(); alert('出欠を保存しました！'); })
-    .withFailureHandler(err => { hideLoading(); alert('エラー: ' + err.message); })
-    .saveAttendance(eventId, currentAttendance);
+  const att = getAttendanceForEvent(eventId);
+  att[memberId].status = status;
+  if(status==='欠席'){ att[memberId].carId=''; att[memberId].driverName=''; }
+  saveData();
+  renderAttendanceList();
+  renderAssignBoard();
 }
 
-// ============================================================
-// 配車（ドラッグ＆ドロップ）
-// ============================================================
-function loadAssign() {
-  const eventId = document.getElementById('assign-event-sel').value;
-  if (!eventId) return;
-  document.getElementById('auto-assign-btn').style.display = 'block';
-
-  google.script.run.withSuccessHandler(data => {
-    currentAttendance = data.attendance;
-    currentCars = data.cars;
-    renderAssignBoard();
-    document.getElementById('assign-board-section').style.display = 'block';
-  }).getAttendanceData(eventId);
-}
-
-function autoAssign() {
-  const eventId = document.getElementById('assign-event-sel').value;
-  if (!eventId) return;
-  showLoading('自動振り分け中...');
-  google.script.run
-    .withSuccessHandler(result => {
-      hideLoading();
-      if (!result.success) { alert(result.message); return; }
-      currentAttendance = result.attendance;
-      renderAssignBoard();
-    })
-    .withFailureHandler(err => { hideLoading(); alert('エラー: ' + err.message); })
-    .autoAssign(eventId);
-}
-
-function renderAssignBoard() {
+// --- 配車ボード ---
+function renderAssignBoard(){
+  const eventId = document.getElementById('att-event-sel').value;
+  if(!eventId) return;
+  const att = getAttendanceForEvent(eventId);
+  const cars = getCarsForEvent(eventId);
   const board = document.getElementById('assign-board');
-  const presentMembers = currentAttendance.filter(a => a.status === '出席');
+  const presentMembers = DB.members.filter(m=>att[m.id].status==='出席');
+
+  if(!presentMembers.length){
+    board.innerHTML = '<div class="empty-state"><span class="emoji">🚗</span>出席者がいません</div>';
+    return;
+  }
+  if(!cars.length){
+    board.innerHTML = '<div class="alert alert-warning">車がまだ登録されていません。上の保護者チェックリストから選んでください。</div>';
+    return;
+  }
 
   let html = '';
-
-  // 各車のゾーン
-  currentCars.forEach(car => {
-    const passengers = presentMembers.filter(m => String(m.carId) === String(car.id));
-    const count = passengers.length;
-    const max = Number(car.capacity) || 4;
-    const isFull = count >= max;
-    const driverDisplay = addSan(car.driverName);
-
+  cars.forEach(car=>{
+    const passengers = presentMembers.filter(m=>att[m.id].carId===car.id);
+    const max = Number(car.capacity)||4;
+    const isFull = passengers.length>=max;
     html += `
-      <div class="car-zone" data-car-id="${car.id}" data-driver="${car.driverName}"
-           ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+      <div class="car-zone">
         <div class="car-zone-header">
-          <span>🚗 ${driverDisplay}</span>
-          <span class="car-capacity ${isFull ? 'full' : ''}">${count}/${max}人</span>
+          <span>🚗 ${addSan(escapeHtml(car.driverName))}</span>
+          <span class="car-capacity ${isFull?'full':''}">${passengers.length}/${max}人</span>
         </div>
         <div class="passenger-list">
-          ${passengers.map(p => `
-            <div class="passenger-chip" draggable="true"
-                 data-member-id="${p.memberId}" data-member-name="${p.memberName}"
-                 ondragstart="onDragStart(event)" ondragend="onDragEnd(event)">
-              ${p.memberName}
-            </div>
-          `).join('')}
+          ${passengers.map(p=>passengerChip(p, att, cars)).join('') || '<span style="font-size:12px;color:#bbb;">（なし）</span>'}
         </div>
       </div>
     `;
   });
 
-  // 未割当ゾーン
-  const unassigned = presentMembers.filter(m => !m.carId || m.carId === '');
+  const unassigned = presentMembers.filter(m=>!att[m.id].carId);
   html += `
-    <div class="unassigned-zone" data-car-id="" data-driver=""
-         ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+    <div class="unassigned-zone">
       <div class="unassigned-zone-header">⚠️ 未割当（${unassigned.length}人）</div>
       <div class="passenger-list">
-        ${unassigned.map(p => `
-          <div class="passenger-chip" draggable="true"
-               data-member-id="${p.memberId}" data-member-name="${p.memberName}"
-               ondragstart="onDragStart(event)" ondragend="onDragEnd(event)">
-            ${p.memberName}
-          </div>
-        `).join('')}
+        ${unassigned.map(p=>passengerChip(p, att, cars)).join('') || '<span style="font-size:12px;color:#999;">（なし）</span>'}
       </div>
     </div>
   `;
-
   board.innerHTML = html;
 }
 
-// ドラッグ＆ドロップ
-function onDragStart(e) {
-  dragSrcChip = e.target;
-  e.target.classList.add('dragging');
-  e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('text/plain', e.target.dataset.memberId);
+function passengerChip(member, att, cars){
+  const a = att[member.id];
+  const options = ['<option value="">未割当</option>'].concat(
+    cars.map(c=>`<option value="${c.id}" ${a.carId===c.id?'selected':''}>${escapeHtml(addSan(c.driverName))}の車</option>`)
+  ).join('');
+  return `
+    <div class="passenger-chip">
+      ${escapeHtml(member.name)}
+      <select onchange="assignMember('${member.id}', this.value)">${options}</select>
+    </div>
+  `;
 }
-function onDragEnd(e) {
-  e.target.classList.remove('dragging');
-  document.querySelectorAll('.car-zone, .unassigned-zone').forEach(z => z.classList.remove('drag-over'));
-}
-function onDragOver(e) {
-  e.preventDefault();
-  e.dataTransfer.dropEffect = 'move';
-  const zone = e.currentTarget;
-  zone.classList.add('drag-over');
-}
-function onDragLeave(e) {
-  e.currentTarget.classList.remove('drag-over');
-}
-function onDrop(e) {
-  e.preventDefault();
-  const zone = e.currentTarget;
-  zone.classList.remove('drag-over');
-  const memberId = e.dataTransfer.getData('text/plain');
-  const carId = zone.dataset.carId;
-  const driverName = zone.dataset.driver;
 
-  // currentAttendance を更新
-  const member = currentAttendance.find(a => String(a.memberId) === String(memberId));
-  if (member) {
-    member.carId = carId;
-    member.driverName = driverName;
+function assignMember(memberId, carId){
+  const eventId = document.getElementById('att-event-sel').value;
+  const att = getAttendanceForEvent(eventId);
+  const cars = getCarsForEvent(eventId);
+  if(carId){
+    const car = cars.find(c=>c.id===carId);
+    att[memberId].carId = carId;
+    att[memberId].driverName = car ? car.driverName : '';
+  }else{
+    att[memberId].carId = '';
+    att[memberId].driverName = '';
   }
+  saveData();
   renderAssignBoard();
 }
 
-function saveAssignment() {
-  const eventId = document.getElementById('assign-event-sel').value;
-  if (!eventId) return;
-  const assignments = currentAttendance.map(a => ({
-    memberId: a.memberId,
-    carId: a.carId || '',
-    driverName: a.driverName || ''
-  }));
-  showLoading('配車を保存中...');
-  google.script.run
-    .withSuccessHandler(() => { hideLoading(); alert('配車を保存しました！'); })
-    .withFailureHandler(err => { hideLoading(); alert('エラー: ' + err.message); })
-    .saveManualAssignment(eventId, assignments);
+function autoAssign(){
+  const eventId = document.getElementById('att-event-sel').value;
+  if(!eventId) return;
+  const att = getAttendanceForEvent(eventId);
+  const cars = getCarsForEvent(eventId);
+  if(!cars.length){ alert('車が登録されていません'); return; }
+  const presentMembers = DB.members.filter(m=>att[m.id].status==='出席');
+  if(!presentMembers.length){ alert('出席者がいません'); return; }
+
+  const slots = cars.map(c=>({id:c.id, driverName:c.driverName, remaining: (Number(c.capacity)||4) - 1}));
+  presentMembers.forEach(m=>{
+    const slot = slots.find(s=>s.remaining>0);
+    if(slot){
+      att[m.id].carId = slot.id;
+      att[m.id].driverName = slot.driverName;
+      slot.remaining--;
+    }else{
+      att[m.id].carId = '';
+      att[m.id].driverName = '';
+    }
+  });
+  saveData();
+  renderAssignBoard();
+  toast('自動で振り分けました');
 }
 
 // ============================================================
 // LINE共有
 // ============================================================
-function loadLineText() {
+function loadLineText(){
   const eventId = document.getElementById('line-event-sel').value;
-  if (!eventId) return;
-  showLoading('LINE文章を生成中...');
-  google.script.run
-    .withSuccessHandler(result => {
-      hideLoading();
-      if (!result.success) { alert(result.message); return; }
-      document.getElementById('line-text').value = result.text;
-      document.getElementById('line-section').style.display = 'block';
-    })
-    .withFailureHandler(err => { hideLoading(); alert('エラー: ' + err.message); })
-    .generateLineText(eventId);
+  const section = document.getElementById('line-section');
+  if(!eventId){ section.style.display='none'; return; }
+
+  const event = DB.events.find(e=>e.id===eventId);
+  const att = getAttendanceForEvent(eventId);
+  const cars = getCarsForEvent(eventId);
+  const presentMembers = DB.members.filter(m=>att[m.id].status==='出席');
+
+  let text = `【配車のご案内】\n`;
+  text += `📅 ${event.name}（${formatDate(event.date)}）\n`;
+  if(event.place) text += `📍 ${event.place}\n`;
+  if(event.meetTime) text += `🕐 集合 ${event.meetTime}\n`;
+  text += `\n`;
+
+  cars.forEach(car=>{
+    const passengers = presentMembers.filter(m=>att[m.id].carId===car.id);
+    text += `🚗 ${addSan(car.driverName)}の車（定員${car.capacity}名）\n`;
+    if(passengers.length){
+      passengers.forEach(p=>{ text += `　・${p.name}（${p.grade||''}）\n`; });
+    }else{
+      text += `　（乗車メンバーなし）\n`;
+    }
+    text += `\n`;
+  });
+
+  const unassigned = presentMembers.filter(m=>!att[m.id].carId);
+  if(unassigned.length){
+    text += `⚠️ 未割当のメンバー\n`;
+    unassigned.forEach(p=>{ text += `　・${p.name}（${p.grade||''}）\n`; });
+  }
+
+  document.getElementById('line-text').value = text;
+  section.style.display = 'block';
 }
 
-function copyLineText() {
+function copyLineText(){
   const text = document.getElementById('line-text').value;
-  navigator.clipboard.writeText(text).then(() => {
-    const msg = document.getElementById('copy-msg');
-    msg.style.display = 'block';
-    setTimeout(() => { msg.style.display = 'none'; }, 3000);
-  }).catch(() => {
-    // フォールバック（古いブラウザ用）
+  navigator.clipboard.writeText(text).then(()=>{
+    toast('コピーしました！LINEに貼り付けてください📱');
+  }).catch(()=>{
     document.getElementById('line-text').select();
     document.execCommand('copy');
-    alert('コピーしました！');
+    toast('コピーしました');
   });
+}
+
+// ============================================================
+// データ管理（バックアップ・初期化）
+// ============================================================
+function exportData(){
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const today = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `haisya_backup_${today}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('バックアップを書き出しました');
+}
+
+function applyImportedData(data){
+  if(!data.members || !data.parents || !data.events){
+    alert('ファイルの形式が正しくないようです');
+    return false;
+  }
+  if(!confirm('現在のデータを上書きして読み込みます。よろしいですか？')) return false;
+  DB = data;
+  DB.cars = DB.cars || {};
+  DB.attendance = DB.attendance || {};
+  saveData();
+  renderEventList();
+  renderMemberList();
+  renderParentList();
+  populateEventSelectors();
+  toast('データを読み込みました');
+  return true;
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const data = JSON.parse(e.target.result);
+      applyImportedData(data);
+    }catch(err){
+      alert('読み込みに失敗しました: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function importDataFromText(){
+  const text = document.getElementById('import-text').value.trim();
+  if(!text){ alert('JSONのテキストを貼り付けてください'); return; }
+  try{
+    const data = JSON.parse(text);
+    if(applyImportedData(data)){
+      document.getElementById('import-text').value = '';
+    }
+  }catch(err){
+    alert('JSONの読み込みに失敗しました。貼り付けた内容が正しいか確認してください。\n('+err.message+')');
+  }
+}
+
+function resetData(){
+  if(!confirm('全データを削除して初期状態に戻します。本当によろしいですか？')) return;
+  if(!confirm('本当に実行しますか？この操作は取り消せません。')) return;
+  DB = JSON.parse(JSON.stringify(SAMPLE_DATA));
+  saveData();
+  renderEventList();
+  renderMemberList();
+  renderParentList();
+  populateEventSelectors();
+  document.getElementById('car-form-section').style.display='none';
+  document.getElementById('attendance-section').style.display='none';
+  document.getElementById('assign-board-section').style.display='none';
+  document.getElementById('line-section').style.display='none';
+  toast('初期化しました');
+}
+
+// ============================================================
+// XSS対策
+// ============================================================
+function escapeHtml(str){
+  if(str===null||str===undefined) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
 }
 </script>
 </body>
